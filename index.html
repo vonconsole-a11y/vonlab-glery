@@ -5,6 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#ffffff">
 <title>CloudVault</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 28 28'%3E%3Crect width='28' height='28' rx='9' fill='%23f57c00'/%3E%3Cpath transform='translate(4.4 4.4) scale(.8)' fill='white' d='M19.35 10.04A7.49 7.49 0 0012 4C9.11 4 6.6 5.64 5.35 8.04A5.994 5.994 0 000 14c0 3.31 2.69 6 6 6h13c2.76 0 5-2.24 5-5 0-2.64-2.05-4.78-4.65-4.96z'/%3E%3C/svg%3E">
 <style>
 :root{--bg:#fff;--bg2:#f1f3f4;--tx:#1f2023;--tx2:#6b6f73;--bd:#e6e8ea;--ac:#f57c00;--acs:#f57c0020;--sh:0 6px 20px #0003;--min:108px;--ez:cubic-bezier(.2,.8,.2,1)}
 [data-theme=dark]{--bg:#111112;--bg2:#202124;--tx:#ededed;--tx2:#9a9da1;--bd:#2a2b2e;--ac:#ffa040;--acs:#ffa04030;--sh:0 6px 20px #000b}
@@ -131,15 +132,91 @@ nav .on .pl{background:var(--acs);padding:4px 26px}
  #info{left:auto;top:0;right:0;width:350px;max-height:none;border-radius:0;transform:translateX(105%);padding-top:76px}
  #info.show{transform:none}
 }
+#prog{position:fixed;top:0;left:0;height:3px;width:0;background:var(--ac);z-index:80;opacity:0;transition:width .5s var(--ez),opacity .4s;border-radius:0 3px 3px 0}
+#drop{position:fixed;inset:12px;border:2px dashed var(--ac);border-radius:28px;background:var(--acs);display:flex;align-items:center;justify-content:center;font-size:20px;font-weight:500;z-index:75;opacity:0;visibility:hidden;transform:scale(.98);transition:all .3s var(--ez);backdrop-filter:blur(4px);color:var(--tx)}
+#drop.show{opacity:1;visibility:visible;transform:none}
+.logo svg{filter:drop-shadow(0 3px 6px #f57c0055);transition:transform .4s var(--ez)}
+.logo:hover svg{transform:rotate(-6deg) scale(1.08)}
+.quota{margin:10px 14px 2px;padding:18px;border-radius:24px;background:var(--bg2)}
+.quota .t{display:flex;justify-content:space-between;align-items:baseline;font-size:13px;color:var(--tx2);margin-bottom:12px}
+.quota .t b{color:var(--tx);font-weight:500;font-size:15px}
+.qb{height:8px;border-radius:8px;background:var(--bd);overflow:hidden}
+.qb i{display:block;height:100%;background:linear-gradient(90deg,#ffa63d,var(--ac));border-radius:8px;width:0;transition:width 1.1s var(--ez)}
+@media(min-width:800px){.quota{margin:10px 18px 2px;max-width:520px}}
 @media(max-width:520px){.lt{display:none}header{gap:6px;padding:8px 10px}.sw input{padding-left:42px}#bar{padding-left:10px}}
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+
+/* ===== v6 gözəlləşdirmə ===== */
+:root{--glass:#ffffffd9}[data-theme=dark]{--glass:#1a1a1cd9}
+*{scrollbar-width:thin;scrollbar-color:var(--bd) transparent}
+::selection{background:var(--acs)}
+#load{overflow:hidden;background:radial-gradient(circle at 50% 35%,var(--bg),var(--bg2))}
+.blob{position:absolute;border-radius:50%;filter:blur(70px);opacity:.5;animation:fl2 9s ease-in-out infinite alternate}
+[data-theme=dark] .blob{opacity:.22}
+.b1{width:320px;height:320px;background:#ffa63d;top:-90px;left:-70px}
+.b2{width:280px;height:280px;background:#f57c00;bottom:-70px;right:-50px;animation-delay:-3s}
+.b3{width:200px;height:200px;background:#ffd29a;top:45%;left:55%;animation-delay:-6s}
+@keyframes fl2{to{transform:translate(50px,35px) scale(1.18)}}
+.lc{position:relative;z-index:1;display:flex;flex-direction:column;align-items:center;gap:14px;animation:up .8s var(--ez) both}
+.lg{padding:18px;border-radius:38px;background:var(--glass);box-shadow:0 24px 60px #f57c004d,0 0 0 1px var(--bd);backdrop-filter:blur(12px)}
+#load h2{font-size:34px;font-weight:500;letter-spacing:-1px;margin-top:6px}
+.tag{color:var(--tx2);font-size:14px;margin-top:-8px}
+.lbar{width:190px;height:4px;border-radius:4px;background:var(--bd);overflow:hidden;margin-top:10px}
+.lbar i{display:block;width:40%;height:100%;border-radius:4px;background:linear-gradient(90deg,#ffa63d,var(--ac));animation:ldb 1.3s ease-in-out infinite}
+@keyframes ldb{0%{transform:translateX(-110%)}100%{transform:translateX(290%)}}
+.av{background:linear-gradient(135deg,#ffa63d,var(--ac));color:#fff;box-shadow:0 4px 12px #f57c0050}
+.sw input{box-shadow:inset 0 0 0 1px transparent}
+.sw input:focus{background:var(--bg);box-shadow:0 0 0 2px var(--ac),0 8px 26px #f57c0030}
+.chip{background:var(--bg)}.chip:hover{background:var(--bg2)}.chip.on:hover{background:var(--tx)}
+.hero{padding:14px 16px 6px}
+.hero h2{font-size:28px;font-weight:500;letter-spacing:-.8px;line-height:1.2}
+.hero h2 span{background:linear-gradient(90deg,#ffa63d,var(--ac));-webkit-background-clip:text;background-clip:text;color:transparent}
+.hero p{color:var(--tx2);font-size:14px;margin-top:5px}
+.grp{font-size:15px;padding-top:22px;letter-spacing:-.2px}
+.grid{gap:4px;padding:0 6px}
+.th{border-radius:12px}
+.th::after{content:'';position:absolute;inset:0;background:linear-gradient(transparent 55%,#0005);opacity:0;transition:opacity .3s;pointer-events:none}
+.th:hover::after{opacity:1}
+.th.in:hover{transform:scale(.98);box-shadow:0 10px 26px #0003}
+.th.ok:hover img,.th.ok:hover video{transform:scale(1.06)}
+.fc{position:relative;overflow:hidden;background:linear-gradient(150deg,var(--bg2) 55%,var(--acs))}
+.fc>*{position:relative}.fc>.wm{position:absolute;right:-16px;bottom:-22px;opacity:.07;transform:rotate(-8deg);transition:transform .5s var(--ez)}
+.fc:hover>.wm{transform:rotate(0) scale(1.1)}
+.fc .ico{box-shadow:0 3px 10px #0001}
+.quota{background:linear-gradient(135deg,var(--acs),var(--bg2) 70%)}
+.empty .ico{box-shadow:inset 0 0 0 1px var(--bd)}
+#fab{background:linear-gradient(135deg,#ffa63d,var(--ac));box-shadow:0 12px 28px #f57c0066;gap:10px}
+.fl{display:none;font-weight:500;font-size:15px}
+#toast{background:#1c1c1eea;color:#fff;backdrop-filter:blur(12px);box-shadow:var(--sh),0 0 0 1px #ffffff22}
+#vtop .ib{background:#ffffff1f;backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);margin-left:6px}
+#vtop .ib:hover{background:#ffffff3a}
+#vtop #bC{margin-left:0}
+.nv{background:#ffffff22;backdrop-filter:blur(10px)}.nv:hover{background:#ffffff3a}
+#cap{position:absolute;left:0;right:0;bottom:0;padding:34px 20px calc(18px + env(safe-area-inset-bottom));text-align:center;font-size:14px;background:linear-gradient(transparent,#000a);z-index:3;pointer-events:none;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.box{box-shadow:0 -10px 50px #0004}
+@media(max-width:799px){
+ nav{left:14px;right:14px;bottom:calc(12px + env(safe-area-inset-bottom));border:0;border-radius:30px;padding:6px;background:var(--glass);backdrop-filter:blur(18px);-webkit-backdrop-filter:blur(18px);box-shadow:0 10px 34px #0003,0 0 0 1px var(--bd)}
+ #fab{bottom:calc(98px + env(safe-area-inset-bottom))}
+ #content{padding-bottom:200px}
+ #toast{bottom:calc(176px + env(safe-area-inset-bottom))}
+ .box::before{content:'';width:44px;height:5px;border-radius:5px;background:var(--bd);align-self:center;margin:-12px 0 8px}
+}
+@media(min-width:800px){
+ .grid{gap:6px;padding:0 18px}
+ .hero{padding-left:20px}.hero h2{font-size:32px}
+ #fab{width:auto;padding:0 26px 0 22px}.fl{display:inline}
+ .fc{min-height:140px}
+}
 </style>
 </head>
 <body>
-<div id="load"><svg class="mk" width="64" height="64" viewBox="0 0 28 28"><rect width="28" height="28" rx="8" fill="#f57c00"/><path d="M8 10l6 9 6-9" stroke="#fff" stroke-width="2.6" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg><h2>Cloud<b>Vault</b></h2><div class="spin"></div><div id="lmsg">Yüklənir...</div></div>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><symbol id="logo" viewBox="0 0 28 28"><defs><linearGradient id="lg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ffa63d"/><stop offset="1" stop-color="#f06d00"/></linearGradient></defs><rect width="28" height="28" rx="8" fill="url(#lg)"/><path transform="translate(4.4 4.4) scale(.8)" fill="#fff" d="M19.35 10.04A7.49 7.49 0 0012 4C9.11 4 6.6 5.64 5.35 8.04A5.994 5.994 0 000 14c0 3.31 2.69 6 6 6h13c2.76 0 5-2.24 5-5 0-2.64-2.05-4.78-4.65-4.96z"/></symbol></svg>
+<div id="prog"></div>
+<div id="drop">Faylları bura burax</div>
+<div id="load"><i class="blob b1"></i><i class="blob b2"></i><i class="blob b3"></i><div class="lc"><div class="lg"><svg class="mk" width="84" height="84" viewBox="0 0 28 28"><use href="#logo"/></svg></div><h2>Cloud<b>Vault</b></h2><p class="tag">Şəxsi bulud qalereyan</p><div class="lbar"><i></i></div><div id="lmsg">Yüklənir...</div></div></div>
 
 <header id="hd">
-  <span class="logo"><svg width="30" height="30" viewBox="0 0 28 28"><rect width="28" height="28" rx="8" fill="#f57c00"/><path d="M8 10l6 9 6-9" stroke="#fff" stroke-width="2.6" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg><span class="lt">Cloud<b>Vault</b></span></span>
+  <span class="logo"><svg width="30" height="30" viewBox="0 0 28 28"><use href="#logo"/></svg><span class="lt">Cloud<b>Vault</b></span></span>
   <div class="sw"><i data-i="search" data-s="20"></i><input id="search" placeholder="Axtar" autocomplete="off"></div>
   <button class="ib" id="bTheme"></button>
   <button class="ib av" id="usr">?</button>
@@ -168,6 +245,7 @@ nav .on .pl{background:var(--acs);padding:4px 26px}
     </div>
     <button class="nv" id="bPrev" style="left:16px"></button>
     <button class="nv" id="bNext" style="right:16px"></button>
+    <div id="cap"></div>
     <div id="vbody"></div>
     <div id="info"></div>
   </div>
@@ -182,14 +260,26 @@ const CONFIG={
   META:'_meta'         // şifrələr burada saxlanır (tətbiqdə görünmür, Mega-da görünür)
 };
 const $=id=>document.getElementById(id);
+// Brauzer tabı üçün ikon: yumşaq kənarlı narıncı kvadrat + bulud
+(function(){try{
+ const mk=(sz,rad)=>{const c=document.createElement('canvas');c.width=c.height=sz;const x=c.getContext('2d'),r=sz*rad;
+  const g=x.createLinearGradient(0,0,sz,sz);g.addColorStop(0,'#ffa63d');g.addColorStop(1,'#f06d00');
+  x.fillStyle=g;x.beginPath();x.moveTo(r,0);x.arcTo(sz,0,sz,sz,r);x.arcTo(sz,sz,0,sz,r);x.arcTo(0,sz,0,0,r);x.arcTo(0,0,sz,0,r);x.closePath();x.fill();
+  const k=sz/28;x.setTransform(k*.84,0,0,k*.84,14*k-12*k*.84,14*k-12*k*.84);x.fillStyle='#fff';x.fill(new Path2D('M19.35 10.04A7.49 7.49 0 0012 4C9.11 4 6.6 5.64 5.35 8.04A5.994 5.994 0 000 14c0 3.31 2.69 6 6 6h13c2.76 0 5-2.24 5-5 0-2.64-2.05-4.78-4.65-4.96z'));
+  return c.toDataURL('image/png')};
+ document.querySelectorAll('link[rel~=icon]').forEach(l=>l.remove());
+ const add=(rel,href,sz)=>{const l=document.createElement('link');l.rel=rel;l.href=href;if(sz)l.sizes=sz;document.head.appendChild(l)};
+ add('icon',mk(96,.3),'96x96');add('apple-touch-icon',mk(180,0),'180x180');
+}catch(e){}})();
+
 const LS=(()=>{try{const s=window.localStorage;s.setItem('_t','1');s.removeItem('_t');return s}catch(e){const m={};return{getItem:k=>(k in m?m[k]:null),setItem:(k,v)=>{m[k]=String(v)}}}})();
-function showErr(m){const l=$('load');if(!l||l.classList.contains('gone'))return;const sp=l.querySelector('.spin');if(sp)sp.style.display='none';$('lmsg').innerHTML='Xəta: '+m+'<br><br><div class="row"><button class="p" onclick="location.reload()">Yenidən cəhd et</button></div>'}
+function showErr(m){const l=$('load');if(!l||l.classList.contains('gone'))return;const sp=l.querySelector('.lbar');if(sp)sp.style.display='none';$('lmsg').innerHTML='Xəta: '+m+'<br><br><div class="row"><button class="p" onclick="location.reload()">Yenidən cəhd et</button></div>'}
 window.addEventListener('error',e=>showErr(e.message));
 window.addEventListener('unhandledrejection',e=>showErr((e.reason&&e.reason.message)||e.reason));
 const IMG=/\.(jpe?g|png|gif|webp|bmp|heic|avif|svg)$/i,VID=/\.(mp4|mov|webm|mkv|avi|3gp)$/i;
 const kind=f=>IMG.test(f.name)?'img':VID.test(f.name)?'vid':'doc';
 let storage,root,metaDir,locks={},cur=null,view='photos',unlocked=new Set(),cache={},shown=[],idx=0;
-let filter='all',sort='new';
+let filter='all',sort='new',quota=null;
 const SORTS={new:'Ən yenilər əvvəl',old:'Ən köhnələr əvvəl',name:'Ada görə (A–Z)',size:'Ölçüyə görə (böyük)'};
 const FILTERS={all:'Hamısı',img:'Şəkillər',vid:'Videolar',doc:'Sənədlər'};
 
@@ -217,6 +307,7 @@ const ic=(n,s=24)=>`<svg width="${s}" height="${s}" viewBox="0 0 24 24" fill="no
 document.querySelectorAll('[data-i]').forEach(e=>e.innerHTML=ic(e.dataset.i,+e.dataset.s||24));
 [['bC','back'],['bI','info'],['bD','dl'],['bX','trash'],['bPrev','back'],['bNext','next'],['bSort','sort'],['bSize','grid']].forEach(([i,n])=>$(i).innerHTML=ic(n));
 
+async function refreshQuota(){try{const a=await storage.getAccountInfo();if(a&&a.spaceTotal)quota={u:a.spaceUsed||0,t:a.spaceTotal}}catch(e){}}
 function loadScript(src){return new Promise((ok,no)=>{const s=document.createElement('script');s.src=src;s.onload=ok;s.onerror=()=>no(new Error('yüklənmədi'));document.head.appendChild(s)})}
 async function loadLibs(){
   const urls=['https://cdn.jsdelivr.net/npm/megajs@1.3.4/dist/main.browser-umd.js','https://cdn.jsdelivr.net/npm/megajs@1.3.1/dist/main.browser-umd.js','https://cdn.jsdelivr.net/npm/megajs@1.1.6/dist/main.browser-umd.js','https://cdn.jsdelivr.net/npm/megajs/dist/main.browser-umd.js'];
@@ -251,7 +342,7 @@ const fmtDate=ts=>new Date(ts*1000).toLocaleDateString('az-AZ',{year:'numeric',m
 
 function setTheme(t){document.documentElement.dataset.theme=t;LS.setItem('theme',t);$('bTheme').innerHTML=ic(t==='dark'?'sun':'moon');document.querySelector('meta[name=theme-color]').content=t==='dark'?'#111112':'#ffffff'}
 setTheme(LS.getItem('theme')||'light');
-$('bTheme').onclick=()=>setTheme(document.documentElement.dataset.theme==='dark'?'light':'dark');
+$('bTheme').onclick=()=>{setTheme(document.documentElement.dataset.theme==='dark'?'light':'dark');$('bTheme').firstChild.animate([{transform:'rotate(-120deg) scale(.4)',opacity:0},{transform:'none',opacity:1}],{duration:500,easing:'cubic-bezier(.2,.8,.2,1)'})};
 document.documentElement.dataset.size=LS.getItem('size')||'m';
 $('bSize').onclick=()=>{const n={m:'s',s:'l',l:'m'}[document.documentElement.dataset.size];document.documentElement.dataset.size=n;LS.setItem('size',n)};
 
@@ -290,11 +381,12 @@ async function init(){
     root=await child(storage.root,CONFIG.ROOT);
     metaDir=await child(root,CONFIG.META);
     await loadLocks();
+    await refreshQuota();
     render();
     $('load').classList.add('gone');
   }catch(e){
     $('load').classList.remove('gone');
-    $('load').querySelector('.spin').style.display='none';
+    $('load').querySelector('.lbar').style.display='none';
     $('lmsg').innerHTML='Xəta: '+(e.message||e)+'<br><br><div class="row"><button class="p" onclick="location.reload()">Yenidən cəhd et</button></div>';
   }
 }
@@ -303,7 +395,7 @@ const folders=()=>root.children.filter(x=>x.directory&&x.name!==CONFIG.META);
 function render(){
   $('nPh').classList.toggle('on',view==='photos');
   $('nFo').classList.toggle('on',view==='folders');
-  $('fab').innerHTML=ic(view==='folders'&&!cur?'plus':'up',26);
+  {const nf=view==='folders'&&!cur;$('fab').innerHTML=ic(nf?'plus':'up',26)+'<span class="fl">'+(nf?'Yeni qovluq':'Yüklə')+'</span>'}
   const c=$('content');c.classList.remove('fx');c.innerHTML='';c.scrollTop=0;
   const inFolders=view==='folders'&&!cur;
   $('bar').classList.toggle('hide',inFolders);
@@ -318,12 +410,15 @@ function render(){
 }
 function renderFolders(c){
   const fs=folders();
-  if(!fs.length){c.innerHTML=`<div class="empty"><div class="ico">${ic('folder',40)}</div>Hələ qovluq yoxdur.<br>Yenisini yaratmaq üçün + düyməsinə bas.</div>`;return}
+  if(quota){const pc=Math.min(100,quota.u/quota.t*100);
+    c.insertAdjacentHTML('beforeend',`<div class="quota"><div class="t"><b>${fmtSize(quota.u)} istifadə olunub</b><span>${fmtSize(quota.t)}</span></div><div class="qb"><i></i></div></div>`);
+    requestAnimationFrame(()=>requestAnimationFrame(()=>{const e=c.querySelector('.qb i');if(e)e.style.width=Math.max(pc,1.5)+'%'}))}
+  if(!fs.length){c.insertAdjacentHTML('beforeend',`<div class="empty"><div class="ico">${ic('folder',40)}</div>Hələ qovluq yoxdur.<br>Yenisini yaratmaq üçün + düyməsinə bas.</div>`);return}
   const g=document.createElement('div');g.className='fg';
   fs.forEach((f,i)=>{
     const d=document.createElement('div');d.className='fc';d.style.animationDelay=(i*50)+'ms';
     const n=f.children.filter(x=>!x.directory).length;
-    d.innerHTML=`<div class="r"><span class="ico">${ic('folder',24)}</span>${locks[f.name]?`<span style="color:var(--tx2)">${ic('lock',19)}</span>`:''}</div><div class="n">${f.name}<small>${locks[f.name]?'Qorunur':n+' fayl'}</small></div>`;
+    d.innerHTML=`<span class="wm">${ic('folder',130)}</span><div class="r"><span class="ico">${ic('folder',24)}</span>${locks[f.name]?`<span style="color:var(--tx2)">${ic('lock',19)}</span>`:''}</div><div class="n">${f.name}<small>${locks[f.name]?'Qorunur':n+' fayl'}</small></div>`;
     d.onclick=()=>openFolder(f);g.appendChild(d);
   });
   c.appendChild(g);
@@ -358,7 +453,10 @@ function renderFiles(c){
   const S={new:(a,b)=>(b.timestamp||0)-(a.timestamp||0),old:(a,b)=>(a.timestamp||0)-(b.timestamp||0),name:(a,b)=>a.name.localeCompare(b.name,'az'),size:(a,b)=>(b.size||0)-(a.size||0)};
   list.sort(S[sort]);shown=list;
   if(!list.length){c.insertAdjacentHTML('beforeend',`<div class="empty"><div class="ico">${ic('img',40)}</div>Burada hələ fayl yoxdur.<br>Yükləmək üçün düyməyə bas.</div>`);return}
-  c.insertAdjacentHTML('beforeend',`<div class="sum">${list.length} fayl · ${fmtSize(list.reduce((s,f)=>s+(f.size||0),0))}</div>`);
+  const tot=`${list.length} fayl · ${fmtSize(list.reduce((s,f)=>s+(f.size||0),0))}`;
+  if(!cur&&!$('search').value){const h=new Date().getHours(),g=h<5?'Gecən xeyrə':h<12?'Sabahın xeyir':h<18?'Günün xeyir':'Axşamın xeyir',nm=(LS.getItem('uname')||'').replace(/[&<>"]/g,'');
+    c.insertAdjacentHTML('beforeend',`<div class="hero"><h2>${g}, <span>${nm}</span></h2><p>${tot}</p></div>`)}
+  else c.insertAdjacentHTML('beforeend',`<div class="sum">${tot}</div>`);
   const io=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting){io.unobserve(e.target);e.target.classList.add('in');if(e.target._m)thumb(e.target)}}),{rootMargin:'250px'});
   const dated=sort==='new'||sort==='old';
   let last=null,grid;
@@ -393,7 +491,7 @@ async function thumb(t){
 async function openView(i,dir){
   idx=i;const f=shown[i];
   $('viewer').classList.add('show');$('info').classList.remove('show');
-  $('cnt').textContent=(i+1)+' / '+shown.length;
+  $('cnt').textContent=(i+1)+' / '+shown.length;$('cap').textContent=f.name;
   $('vbody').className='';$('vbody').innerHTML='<div class="spin"></div>';
   $('bPrev').style.visibility=i>0?'visible':'hidden';
   $('bNext').style.visibility=i<shown.length-1?'visible':'hidden';
@@ -466,15 +564,26 @@ $('fab').onclick=async()=>{
     render();toast('Qovluq yaradıldı');
   }else $('file').click();
 };
-$('file').onchange=async e=>{
-  const target=cur||root,files=[...e.target.files];let n=0;
+async function uploadFiles(files){
+  if(!root||!files.length)return;
+  const target=cur||root,pg=$('prog');let n=0;
+  pg.style.opacity=1;pg.style.width='4%';
   for(const f of files){
     toast(`Yüklənir ${++n}/${files.length}`);
     const buf=new Uint8Array(await f.arrayBuffer());
     try{await target.upload({name:f.name,size:buf.length},buf).complete}catch(err){toast('Xəta: '+f.name)}
+    pg.style.width=Math.max(4,n/files.length*100)+'%';
   }
-  e.target.value='';toast('Yükləmə tamamlandı');render();
-};
+  toast('Yükləmə tamamlandı');render();
+  setTimeout(()=>{pg.style.opacity=0;setTimeout(()=>pg.style.width='0',450)},500);
+  refreshQuota();
+}
+$('file').onchange=async e=>{const fs=[...e.target.files];e.target.value='';await uploadFiles(fs)};
+let dragN=0;
+addEventListener('dragenter',e=>{e.preventDefault();if(root){dragN++;$('drop').classList.add('show')}});
+addEventListener('dragover',e=>e.preventDefault());
+addEventListener('dragleave',e=>{if(--dragN<=0){dragN=0;$('drop').classList.remove('show')}});
+addEventListener('drop',e=>{e.preventDefault();dragN=0;$('drop').classList.remove('show');if(e.dataTransfer&&e.dataTransfer.files)uploadFiles([...e.dataTransfer.files])});
 $('okF').onclick=()=>close('mFolder',true);$('noF').onclick=()=>close('mFolder',false);
 $('okP').onclick=()=>close('mPass',true);$('noP').onclick=()=>close('mPass',false);
 $('nPh').onclick=()=>{view='photos';cur=null;render()};
