@@ -3,10 +3,10 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Qalereya</title>
+<title>CloudVault</title>
 <style>
-:root{--bg:#fff;--bg2:#f1f3f4;--tx:#202124;--tx2:#5f6368;--bd:#dadce0;--ac:#1a73e8;--card:#fff}
-[data-theme=dark]{--bg:#202124;--bg2:#2d2e31;--tx:#e8eaed;--tx2:#9aa0a6;--bd:#3c4043;--ac:#8ab4f8;--card:#292a2d}
+:root{--bg:#fff;--bg2:#f1f3f4;--tx:#202124;--tx2:#5f6368;--bd:#dadce0;--ac:#f57c00;--card:#fff}
+[data-theme=dark]{--bg:#202124;--bg2:#2d2e31;--tx:#e8eaed;--tx2:#9aa0a6;--bd:#3c4043;--ac:#ffa040;--card:#292a2d}
 *{box-sizing:border-box;margin:0}
 body{font-family:Roboto,Arial,sans-serif;background:var(--bg);color:var(--tx);height:100vh;display:flex;flex-direction:column;overflow:hidden}
 button{font:inherit;cursor:pointer;border:0;background:var(--bg2);color:var(--tx);padding:8px 14px;border-radius:20px}
@@ -14,8 +14,8 @@ button.p{background:var(--ac);color:#fff}
 button:hover{opacity:.85}
 input{font:inherit;padding:10px 12px;border:1px solid var(--bd);border-radius:8px;background:var(--bg);color:var(--tx);width:100%}
 header{display:flex;align-items:center;gap:12px;padding:10px 16px;border-bottom:1px solid var(--bd)}
-header h1{font-size:20px;font-weight:400;margin-right:auto}
-header h1 b{color:var(--ac)}
+header h1{font-size:22px;font-weight:500;margin-right:auto}
+h1 b,#load h2 b{color:var(--ac)}
 #search{max-width:420px;border-radius:24px;background:var(--bg2);border:0}
 main{display:flex;flex:1;min-height:0}
 aside{width:230px;padding:12px;border-right:1px solid var(--bd);overflow:auto}
@@ -29,26 +29,26 @@ aside .it.on{background:var(--bg2);color:var(--ac);font-weight:500}
 .th img,.th video{width:100%;height:100%;object-fit:cover}
 .th .ex{font-size:26px;font-weight:700;color:var(--ac)}
 .th .nm{position:absolute;bottom:0;left:0;right:0;padding:4px 6px;font-size:11px;background:linear-gradient(transparent,#000a);color:#fff;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.modal{position:fixed;inset:0;background:#000d;display:none;align-items:center;justify-content:center;z-index:10;padding:16px}
+.modal{position:fixed;inset:0;background:#000d;display:none;align-items:center;justify-content:center;z-index:40;padding:16px}
 .modal.show{display:flex}
 .box{background:var(--card);border-radius:12px;padding:20px;width:100%;max-width:380px;display:flex;flex-direction:column;gap:12px}
-#viewer{padding:0;align-items:stretch;background:#000f}
+#viewer{padding:0;align-items:stretch;background:#000f;z-index:15}
 #vmain{flex:1;display:flex;align-items:center;justify-content:center;position:relative;min-width:0}
-#vmain img,#vmain video{max-width:100%;max-height:100%}
-#vbar{position:absolute;top:10px;right:10px;display:flex;gap:8px}
+#vmain img,#vmain video{max-width:100%;max-height:100vh}
+#vbar{position:absolute;top:10px;right:10px;display:flex;gap:8px;z-index:2}
 #info{width:320px;background:var(--card);padding:20px;overflow:auto;font-size:14px;display:none}
 #info.show{display:block}
 #info div{margin-bottom:12px}#info small{color:var(--tx2);display:block}
-#load{position:fixed;inset:0;background:var(--bg);display:flex;align-items:center;justify-content:center;z-index:20;flex-direction:column;gap:10px}
-#toast{position:fixed;bottom:20px;left:50%;transform:translateX(-50%);background:var(--tx);color:var(--bg);padding:10px 18px;border-radius:8px;display:none;z-index:30}
+#load{position:fixed;inset:0;background:var(--bg);display:flex;align-items:center;justify-content:center;z-index:20;flex-direction:column;gap:10px;text-align:center;padding:20px}
+#toast{position:fixed;bottom:20px;left:50%;transform:translateX(-50%);background:var(--tx);color:var(--bg);padding:10px 18px;border-radius:8px;display:none;z-index:50}
 @media(max-width:700px){aside{display:none}#info{position:absolute;right:0;top:0;bottom:0;width:85%}}
 </style>
 </head>
 <body>
-<div id="load"><h2>Qalereya</h2><div id="lmsg">Mega-ya daxil olunur...</div></div>
+<div id="load"><h2>Cloud<b>Vault</b></h2><div id="lmsg">Yüklənir...</div></div>
 
 <header>
-  <h1><b>Qalereya</b></h1>
+  <h1>Cloud<b>Vault</b></h1>
   <input id="search" placeholder="Fayllarda axtar...">
   <button id="bTheme">🌙</button>
   <button id="bFolder">+ Qovluq</button>
@@ -67,19 +67,24 @@ aside .it.on{background:var(--bg2);color:var(--ac);font-weight:500}
 <div class="modal" id="viewer"><div id="vmain"><div id="vbar"><button id="bI">ℹ Məlumat</button><button id="bD">⬇ Yüklə</button><button id="bX">🗑 Sil</button><button id="bC">✕</button></div><div id="vbody"></div></div><div id="info"></div></div>
 <div id="toast"></div>
 
-<script src="https://cdn.jsdelivr.net/npm/megajs@1.3.4/dist/main.browser-umd.js"></script>
-<script src="https://cdn.jsdelivr.net/npm/exifr@7.1.3/dist/full.umd.js"></script>
 <script>
 const CONFIG={
   EMAIL:'zeynalorucovsteam@gmail.com',
   PASS:'20241816Zr@#',
-  ROOT:'QalereyaApp',   // Mega-da əsas qovluq
-  META:'_meta'          // şifrələr burada saxlanır (tətbiqdə görünmür, Mega-da görünür)
+  ROOT:'CloudVault',   // Mega-da əsas qovluq
+  META:'_meta'         // şifrələr burada saxlanır (tətbiqdə görünmür, Mega-da görünür)
 };
 const $=id=>document.getElementById(id);
 const IMG=/\.(jpe?g|png|gif|webp|bmp|heic|avif|svg)$/i,VID=/\.(mp4|mov|webm|mkv|avi|3gp)$/i;
 let storage,root,metaDir,locks={},cur=null,unlocked=new Set(),cache={},shown=[],curFile=null;
 
+function loadScript(src){return new Promise((ok,no)=>{const s=document.createElement('script');s.src=src;s.onload=ok;s.onerror=()=>no(new Error('yüklənmədi: '+src));document.head.appendChild(s)})}
+async function loadLibs(){
+  const urls=['https://cdn.jsdelivr.net/npm/megajs@1.3.4/dist/main.browser-umd.js','https://cdn.jsdelivr.net/npm/megajs@1.3.1/dist/main.browser-umd.js','https://cdn.jsdelivr.net/npm/megajs@1.1.6/dist/main.browser-umd.js','https://cdn.jsdelivr.net/npm/megajs/dist/main.browser-umd.js'];
+  for(const u of urls){try{await loadScript(u);if(window.mega&&window.mega.Storage)break}catch(e){}}
+  if(!(window.mega&&window.mega.Storage))throw new Error('Mega kitabxanası yüklənmədi (internet və ya CDN problemi)');
+  try{await loadScript('https://cdn.jsdelivr.net/npm/exifr@7.1.3/dist/full.umd.js')}catch(e){}
+}
 function toast(t){const e=$('toast');e.textContent=t;e.style.display='block';clearTimeout(toast.t);toast.t=setTimeout(()=>e.style.display='none',2500)}
 function ask(id){return new Promise(r=>{$(id).classList.add('show');$(id)._r=r})}
 function close(id,v){$(id).classList.remove('show');$(id)._r&&$(id)._r(v)}
@@ -87,19 +92,20 @@ async function sha(s){const b=await crypto.subtle.digest('SHA-256',new TextEncod
 const fmtSize=n=>n>1e9?(n/1e9).toFixed(2)+' GB':n>1e6?(n/1e6).toFixed(1)+' MB':(n/1e3).toFixed(0)+' KB';
 const fmtDate=ts=>new Date(ts*1000).toLocaleDateString('az-AZ',{year:'numeric',month:'long',day:'numeric'});
 
-// Tema
 function setTheme(t){document.documentElement.dataset.theme=t;localStorage.setItem('theme',t);$('bTheme').textContent=t==='dark'?'☀️':'🌙'}
 setTheme(localStorage.getItem('theme')||'light');
 $('bTheme').onclick=()=>setTheme(document.documentElement.dataset.theme==='dark'?'light':'dark');
 
-// İstifadəçi adı (lokal)
 async function ensureName(){
   let n=localStorage.getItem('uname');
-  if(!n){$('mName').classList.add('show');await new Promise(r=>$('okName').onclick=()=>{if($('iName').value.trim()){localStorage.setItem('uname',$('iName').value.trim());r()}});$('mName').classList.remove('show');n=localStorage.getItem('uname')}
+  if(!n){
+    $('mName').classList.add('show');
+    await new Promise(r=>$('okName').onclick=()=>{if($('iName').value.trim()){localStorage.setItem('uname',$('iName').value.trim());r()}});
+    $('mName').classList.remove('show');n=localStorage.getItem('uname');
+  }
   $('usr').textContent='👤 '+n;
 }
 
-// Mega
 async function child(parent,name){
   let c=parent.children.find(x=>x.directory&&x.name===name);
   return c||await parent.mkdir(name);
@@ -115,18 +121,26 @@ async function saveLocks(){
   await metaDir.upload({name:'locks.json',size:data.length},data).complete;
 }
 async function init(){
-  await ensureName();
   try{
+    $('lmsg').textContent='Kitabxanalar yüklənir...';
+    await loadLibs();
+    $('load').style.display='none';
+    await ensureName();
+    $('load').style.display='flex';
+    $('lmsg').textContent='Mega-ya daxil olunur...';
     storage=await new mega.Storage({email:CONFIG.EMAIL,password:CONFIG.PASS}).ready;
+    $('lmsg').textContent='Qovluqlar hazırlanır...';
     root=await child(storage.root,CONFIG.ROOT);
     metaDir=await child(root,CONFIG.META);
     await loadLocks();
     $('load').style.display='none';
     render();
-  }catch(e){$('lmsg').textContent='Xəta: '+(e.message||e)}
+  }catch(e){
+    $('load').style.display='flex';
+    $('lmsg').innerHTML='Xəta: '+(e.message||e)+'<br><br><button class="p" onclick="location.reload()">Yenidən cəhd et</button>';
+  }
 }
 
-// Siyahı
 function folders(){return root.children.filter(x=>x.directory&&x.name!==CONFIG.META)}
 function render(){
   const s=$('side');s.innerHTML='';
@@ -183,7 +197,6 @@ async function thumb(t){
   }catch(e){}
 }
 
-// Baxış + məlumat
 async function view(i){
   const f=shown[i];curFile=f;
   $('viewer').classList.add('show');$('vbody').innerHTML='Yüklənir...';$('vbody').style.color='#fff';
@@ -195,7 +208,7 @@ async function view(i){
 }
 async function info(f,b){
   const rows=[['Ad',f.name],['Ölçü',fmtSize(f.size||b.size)],['Yüklənmə tarixi',f.timestamp?new Date(f.timestamp*1000).toLocaleString('az-AZ'):'—']];
-  if(IMG.test(f.name)){
+  if(IMG.test(f.name)&&window.exifr){
     try{
       const x=await exifr.parse(b,{gps:true,tiff:true,exif:true});
       if(x){
@@ -220,7 +233,6 @@ $('bX').onclick=async()=>{
   await curFile.delete(true);delete cache[curFile.nodeId];$('bC').click();toast('Silindi');render();
 };
 
-// Yükləmə
 $('bUp').onclick=()=>$('file').click();
 $('file').onchange=async e=>{
   const target=cur||root;let n=0;
@@ -232,7 +244,6 @@ $('file').onchange=async e=>{
   e.target.value='';toast('Yükləmə tamamlandı');render();
 };
 
-// Qovluq
 $('bFolder').onclick=async()=>{$('fName').value='';$('fPass').value='';
   if(!await ask('mFolder'))return;
   const name=$('fName').value.trim();if(!name||name===CONFIG.META)return toast('Ad yararsızdır');
