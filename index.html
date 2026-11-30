@@ -207,6 +207,9 @@ nav .on .pl{background:var(--acs);padding:4px 26px}
  #fab{width:auto;padding:0 26px 0 22px}.fl{display:inline}
  .fc{min-height:140px}
 }
+#mUp .opt{justify-content:flex-start;gap:16px;font-size:16px;padding:17px 16px}
+.fd{width:34px;height:34px;border-radius:50%;margin-right:-6px;color:var(--tx2)}
+.fd:hover{background:var(--bg);color:var(--tx)}
 </style>
 </head>
 <body>
@@ -231,10 +234,12 @@ nav .on .pl{background:var(--acs);padding:4px 26px}
 </div>
 <button id="fab"></button>
 <input type="file" id="file" multiple hidden>
+<input type="file" id="fileG" accept="image/*,video/*" multiple hidden>
 
 <div class="modal" id="mName"><div class="box"><h3>Xoş gəldin</h3><input id="iName" placeholder="İstifadəçi adın"><div class="row"><button class="p" id="okName">Davam et</button></div></div></div>
 <div class="modal" id="mFolder"><div class="box"><h3>Yeni qovluq</h3><input id="fName" placeholder="Qovluq adı"><input id="fPass" placeholder="Şifrə (istəyə bağlı)"><div class="row"><button id="noF">Ləğv et</button><button class="p" id="okF">Yarat</button></div></div></div>
-<div class="modal" id="mPass"><div class="box"><h3>Qovluq şifrəlidir</h3><input id="pIn" type="password" placeholder="Şifrə"><div class="row"><button id="noP">Ləğv et</button><button class="p" id="okP">Aç</button></div></div></div>
+<div class="modal" id="mPass"><div class="box"><h3 id="pTitle">Qovluq şifrəlidir</h3><input id="pIn" type="password" placeholder="Şifrə"><div class="row"><button id="noP">Ləğv et</button><button class="p" id="okP">Aç</button></div></div></div>
+<div class="modal" id="mUp"><div class="box"><h3>Yüklə</h3><button class="opt" id="oG"><i data-i="img"></i>Qalereyadan seç</button><button class="opt" id="oF"><i data-i="file"></i>Fayllardan seç</button></div></div>
 <div class="modal" id="mSort"><div class="box"><h3>Sırala</h3><div id="sopts"></div></div></div>
 
 <div id="viewer">
@@ -279,7 +284,7 @@ window.addEventListener('unhandledrejection',e=>showErr((e.reason&&e.reason.mess
 const IMG=/\.(jpe?g|png|gif|webp|bmp|heic|avif|svg)$/i,VID=/\.(mp4|mov|webm|mkv|avi|3gp)$/i;
 const kind=f=>IMG.test(f.name)?'img':VID.test(f.name)?'vid':'doc';
 let storage,root,metaDir,locks={},cur=null,view='photos',unlocked=new Set(),cache={},shown=[],idx=0;
-let filter='all',sort='new',quota=null;
+let filter='all',sort='new',quota=null;const gone=new Set();
 const SORTS={new:'Ən yenilər əvvəl',old:'Ən köhnələr əvvəl',name:'Ada görə (A–Z)',size:'Ölçüyə görə (böyük)'};
 const FILTERS={all:'Hamısı',img:'Şəkillər',vid:'Videolar',doc:'Sənədlər'};
 
@@ -318,7 +323,7 @@ async function loadLibs(){
 function toast(t){const e=$('toast');e.textContent=t;e.classList.add('show');clearTimeout(toast.t);toast.t=setTimeout(()=>e.classList.remove('show'),2600)}
 function ask(id){return new Promise(r=>{$(id).classList.add('show');$(id)._r=r})}
 function close(id,v){$(id).classList.remove('show');$(id)._r&&$(id)._r(v)}
-['mFolder','mPass','mSort'].forEach(id=>$(id).addEventListener('click',e=>{if(e.target===$(id))close(id,false)}));
+['mFolder','mPass','mSort','mUp'].forEach(id=>$(id).addEventListener('click',e=>{if(e.target===$(id))close(id,false)}));
 function sha256js(m){
  const K=[],H=[];for(let p=2,n=0;n<64;p++){let ok=1;for(let d=2;d*d<=p;d++)if(p%d==0){ok=0;break}if(ok){if(n<8)H[n]=(Math.pow(p,.5)%1)*4294967296|0;K[n++]=(Math.pow(p,1/3)%1)*4294967296|0}}
  const b=new TextEncoder().encode(m),l=b.length,nb=((l+9+63)>>6)<<6,buf=new Uint8Array(nb);buf.set(b);buf[l]=128;
@@ -391,7 +396,7 @@ async function init(){
   }
 }
 
-const folders=()=>root.children.filter(x=>x.directory&&x.name!==CONFIG.META);
+const folders=()=>root.children.filter(x=>x.directory&&x.name!==CONFIG.META&&!gone.has(x.nodeId));
 function render(){
   $('nPh').classList.toggle('on',view==='photos');
   $('nFo').classList.toggle('on',view==='folders');
@@ -403,7 +408,7 @@ function render(){
   else{
     if(cur){const b=document.createElement('div');b.className='crumb';
       b.innerHTML=`<button class="ib" id="bk">${ic('back')}</button><span>${cur.name}</span>${locks[cur.name]?`<span style="color:var(--tx2);display:flex">${ic('lock',18)}</span>`:''}`;
-      c.appendChild(b);b.querySelector('#bk').onclick=()=>{cur=null;render()}}
+      c.appendChild(b);b.querySelector('#bk').onclick=()=>{cur=null;render()};b.insertAdjacentHTML('beforeend',`<button class="ib" id="kd" style="margin-left:auto">${ic('trash',21)}</button>`);b.querySelector('#kd').onclick=()=>delFolder(cur)}
     renderFiles(c);
   }
   void c.offsetWidth;c.classList.add('fx');
@@ -417,11 +422,27 @@ function renderFolders(c){
   const g=document.createElement('div');g.className='fg';
   fs.forEach((f,i)=>{
     const d=document.createElement('div');d.className='fc';d.style.animationDelay=(i*50)+'ms';
-    const n=f.children.filter(x=>!x.directory).length;
-    d.innerHTML=`<span class="wm">${ic('folder',130)}</span><div class="r"><span class="ico">${ic('folder',24)}</span>${locks[f.name]?`<span style="color:var(--tx2)">${ic('lock',19)}</span>`:''}</div><div class="n">${f.name}<small>${locks[f.name]?'Qorunur':n+' fayl'}</small></div>`;
-    d.onclick=()=>openFolder(f);g.appendChild(d);
+    const n=f.children.filter(x=>!x.directory&&!gone.has(x.nodeId)).length;
+    d.innerHTML=`<span class="wm">${ic('folder',130)}</span><div class="r"><span class="ico">${ic('folder',24)}</span><span style="display:flex;align-items:center;gap:2px;color:var(--tx2)">${locks[f.name]?ic('lock',19):''}<button class="fd" title="Sil">${ic('trash',19)}</button></span></div><div class="n">${f.name}<small>${locks[f.name]?'Qorunur':n+' fayl'}</small></div>`;
+    d.querySelector('.fd').onclick=e=>{e.stopPropagation();delFolder(f)};d.onclick=()=>openFolder(f);g.appendChild(d);
   });
   c.appendChild(g);
+}
+async function delFolder(f){
+  if(locks[f.name]){
+    $('pIn').value='';$('pTitle').textContent='Silmək üçün şifrəni yaz';
+    const ok=await ask('mPass');$('pTitle').textContent='Qovluq şifrəlidir';
+    if(!ok)return;
+    if(await sha($('pIn').value)!==locks[f.name])return toast('Şifrə səhvdir');
+  }
+  const n=f.children.filter(x=>!x.directory&&!gone.has(x.nodeId)).length;
+  if(!confirm(`"${f.name}" qovluğu və içindəki ${n} fayl silinsin?\n(Mega-nın zibil qutusuna köçürülür)`))return;
+  try{
+    await f.delete();gone.add(f.nodeId);
+    if(locks[f.name]){delete locks[f.name];await saveLocks()}
+    unlocked.delete(f.name);if(cur===f)cur=null;
+    toast('Qovluq silindi');refreshQuota();render();
+  }catch(e){toast('Silinmədi: '+(e.message||e))}
 }
 async function openFolder(f){
   if(locks[f.name]&&!unlocked.has(f.name)){
@@ -434,9 +455,9 @@ async function openFolder(f){
 }
 function baseFiles(){
   let list=[];
-  if(cur)list=cur.children.filter(x=>!x.directory);
-  else{list=root.children.filter(x=>!x.directory);
-    folders().filter(f=>!locks[f.name]).forEach(f=>list.push(...f.children.filter(x=>!x.directory)))}
+  if(cur)list=cur.children.filter(x=>!x.directory&&!gone.has(x.nodeId));
+  else{list=root.children.filter(x=>!x.directory&&!gone.has(x.nodeId));
+    folders().filter(f=>!locks[f.name]).forEach(f=>list.push(...f.children.filter(x=>!x.directory&&!gone.has(x.nodeId))))}
   const q=$('search').value.toLowerCase();
   return q?list.filter(x=>x.name.toLowerCase().includes(q)):list;
 }
@@ -531,7 +552,7 @@ $('bC').onclick=()=>{$('viewer').classList.remove('show');setTimeout(()=>{if(!$(
 $('bD').onclick=async()=>{const f=shown[idx],a=document.createElement('a');a.href=URL.createObjectURL(await blobOf(f));a.download=f.name;a.click()};
 $('bX').onclick=async()=>{
   if(!confirm('Bu fayl silinsin?'))return;
-  const f=shown[idx];await f.delete(true);delete cache[f.nodeId];
+  const f=shown[idx];await f.delete(true);gone.add(f.nodeId);delete cache[f.nodeId];
   $('bC').click();toast('Silindi');render();
 };
 let sx=0;const vb=$('vbody');
@@ -562,7 +583,7 @@ $('fab').onclick=async()=>{
     await root.mkdir(name);
     if($('fPass').value){locks[name]=await sha($('fPass').value);unlocked.add(name);await saveLocks()}
     render();toast('Qovluq yaradıldı');
-  }else $('file').click();
+  }else if(matchMedia('(pointer:coarse)').matches)await ask('mUp');else $('file').click();
 };
 async function uploadFiles(files){
   if(!root||!files.length)return;
@@ -579,6 +600,9 @@ async function uploadFiles(files){
   refreshQuota();
 }
 $('file').onchange=async e=>{const fs=[...e.target.files];e.target.value='';await uploadFiles(fs)};
+$('fileG').onchange=async e=>{const fs=[...e.target.files];e.target.value='';await uploadFiles(fs)};
+$('oG').onclick=()=>{close('mUp',true);$('fileG').click()};
+$('oF').onclick=()=>{close('mUp',true);$('file').click()};
 let dragN=0;
 addEventListener('dragenter',e=>{e.preventDefault();if(root){dragN++;$('drop').classList.add('show')}});
 addEventListener('dragover',e=>e.preventDefault());
