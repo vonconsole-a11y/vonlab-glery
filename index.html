@@ -1,0 +1,250 @@
+<!DOCTYPE html>
+<html lang="az">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Qalereya</title>
+<style>
+:root{--bg:#fff;--bg2:#f1f3f4;--tx:#202124;--tx2:#5f6368;--bd:#dadce0;--ac:#1a73e8;--card:#fff}
+[data-theme=dark]{--bg:#202124;--bg2:#2d2e31;--tx:#e8eaed;--tx2:#9aa0a6;--bd:#3c4043;--ac:#8ab4f8;--card:#292a2d}
+*{box-sizing:border-box;margin:0}
+body{font-family:Roboto,Arial,sans-serif;background:var(--bg);color:var(--tx);height:100vh;display:flex;flex-direction:column;overflow:hidden}
+button{font:inherit;cursor:pointer;border:0;background:var(--bg2);color:var(--tx);padding:8px 14px;border-radius:20px}
+button.p{background:var(--ac);color:#fff}
+button:hover{opacity:.85}
+input{font:inherit;padding:10px 12px;border:1px solid var(--bd);border-radius:8px;background:var(--bg);color:var(--tx);width:100%}
+header{display:flex;align-items:center;gap:12px;padding:10px 16px;border-bottom:1px solid var(--bd)}
+header h1{font-size:20px;font-weight:400;margin-right:auto}
+header h1 b{color:var(--ac)}
+#search{max-width:420px;border-radius:24px;background:var(--bg2);border:0}
+main{display:flex;flex:1;min-height:0}
+aside{width:230px;padding:12px;border-right:1px solid var(--bd);overflow:auto}
+aside .it{padding:10px 14px;border-radius:0 24px 24px 0;cursor:pointer;display:flex;gap:8px;align-items:center;margin-left:-12px;padding-left:26px}
+aside .it:hover{background:var(--bg2)}
+aside .it.on{background:var(--bg2);color:var(--ac);font-weight:500}
+#content{flex:1;overflow:auto;padding:16px}
+.grp{font-size:14px;margin:18px 0 8px;color:var(--tx2)}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(180px,1fr));gap:6px}
+.th{aspect-ratio:1;background:var(--bg2);border-radius:6px;overflow:hidden;position:relative;cursor:pointer;display:flex;align-items:center;justify-content:center;flex-direction:column;font-size:13px;color:var(--tx2)}
+.th img,.th video{width:100%;height:100%;object-fit:cover}
+.th .ex{font-size:26px;font-weight:700;color:var(--ac)}
+.th .nm{position:absolute;bottom:0;left:0;right:0;padding:4px 6px;font-size:11px;background:linear-gradient(transparent,#000a);color:#fff;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.modal{position:fixed;inset:0;background:#000d;display:none;align-items:center;justify-content:center;z-index:10;padding:16px}
+.modal.show{display:flex}
+.box{background:var(--card);border-radius:12px;padding:20px;width:100%;max-width:380px;display:flex;flex-direction:column;gap:12px}
+#viewer{padding:0;align-items:stretch;background:#000f}
+#vmain{flex:1;display:flex;align-items:center;justify-content:center;position:relative;min-width:0}
+#vmain img,#vmain video{max-width:100%;max-height:100%}
+#vbar{position:absolute;top:10px;right:10px;display:flex;gap:8px}
+#info{width:320px;background:var(--card);padding:20px;overflow:auto;font-size:14px;display:none}
+#info.show{display:block}
+#info div{margin-bottom:12px}#info small{color:var(--tx2);display:block}
+#load{position:fixed;inset:0;background:var(--bg);display:flex;align-items:center;justify-content:center;z-index:20;flex-direction:column;gap:10px}
+#toast{position:fixed;bottom:20px;left:50%;transform:translateX(-50%);background:var(--tx);color:var(--bg);padding:10px 18px;border-radius:8px;display:none;z-index:30}
+@media(max-width:700px){aside{display:none}#info{position:absolute;right:0;top:0;bottom:0;width:85%}}
+</style>
+</head>
+<body>
+<div id="load"><h2>Qalereya</h2><div id="lmsg">Mega-ya daxil olunur...</div></div>
+
+<header>
+  <h1><b>Qalereya</b></h1>
+  <input id="search" placeholder="Fayllarda axtar...">
+  <button id="bTheme">🌙</button>
+  <button id="bFolder">+ Qovluq</button>
+  <button class="p" id="bUp">⬆ Yüklə</button>
+  <span id="usr" style="color:var(--tx2)"></span>
+</header>
+<main>
+  <aside id="side"></aside>
+  <div id="content"></div>
+</main>
+<input type="file" id="file" multiple hidden>
+
+<div class="modal" id="mName"><div class="box"><h3>Xoş gəldin!</h3><div>İstifadəçi adını yaz:</div><input id="iName"><button class="p" id="okName">Davam et</button></div></div>
+<div class="modal" id="mFolder"><div class="box"><h3>Yeni qovluq</h3><input id="fName" placeholder="Qovluq adı"><input id="fPass" placeholder="Şifrə (boş buraxsan açıq olar)"><div style="display:flex;gap:8px"><button class="p" id="okF">Yarat</button><button id="noF">Ləğv et</button></div></div></div>
+<div class="modal" id="mPass"><div class="box"><h3>🔒 Qovluq şifrəlidir</h3><input id="pIn" type="password" placeholder="Şifrə"><div style="display:flex;gap:8px"><button class="p" id="okP">Aç</button><button id="noP">Ləğv et</button></div></div></div>
+<div class="modal" id="viewer"><div id="vmain"><div id="vbar"><button id="bI">ℹ Məlumat</button><button id="bD">⬇ Yüklə</button><button id="bX">🗑 Sil</button><button id="bC">✕</button></div><div id="vbody"></div></div><div id="info"></div></div>
+<div id="toast"></div>
+
+<script src="https://cdn.jsdelivr.net/npm/megajs@1.3.4/dist/main.browser-umd.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/exifr@7.1.3/dist/full.umd.js"></script>
+<script>
+const CONFIG={
+  EMAIL:'zeynalorucovsteam@gmail.com',
+  PASS:'20241816Zr@#',
+  ROOT:'QalereyaApp',   // Mega-da əsas qovluq
+  META:'_meta'          // şifrələr burada saxlanır (tətbiqdə görünmür, Mega-da görünür)
+};
+const $=id=>document.getElementById(id);
+const IMG=/\.(jpe?g|png|gif|webp|bmp|heic|avif|svg)$/i,VID=/\.(mp4|mov|webm|mkv|avi|3gp)$/i;
+let storage,root,metaDir,locks={},cur=null,unlocked=new Set(),cache={},shown=[],curFile=null;
+
+function toast(t){const e=$('toast');e.textContent=t;e.style.display='block';clearTimeout(toast.t);toast.t=setTimeout(()=>e.style.display='none',2500)}
+function ask(id){return new Promise(r=>{$(id).classList.add('show');$(id)._r=r})}
+function close(id,v){$(id).classList.remove('show');$(id)._r&&$(id)._r(v)}
+async function sha(s){const b=await crypto.subtle.digest('SHA-256',new TextEncoder().encode(s));return [...new Uint8Array(b)].map(x=>x.toString(16).padStart(2,'0')).join('')}
+const fmtSize=n=>n>1e9?(n/1e9).toFixed(2)+' GB':n>1e6?(n/1e6).toFixed(1)+' MB':(n/1e3).toFixed(0)+' KB';
+const fmtDate=ts=>new Date(ts*1000).toLocaleDateString('az-AZ',{year:'numeric',month:'long',day:'numeric'});
+
+// Tema
+function setTheme(t){document.documentElement.dataset.theme=t;localStorage.setItem('theme',t);$('bTheme').textContent=t==='dark'?'☀️':'🌙'}
+setTheme(localStorage.getItem('theme')||'light');
+$('bTheme').onclick=()=>setTheme(document.documentElement.dataset.theme==='dark'?'light':'dark');
+
+// İstifadəçi adı (lokal)
+async function ensureName(){
+  let n=localStorage.getItem('uname');
+  if(!n){$('mName').classList.add('show');await new Promise(r=>$('okName').onclick=()=>{if($('iName').value.trim()){localStorage.setItem('uname',$('iName').value.trim());r()}});$('mName').classList.remove('show');n=localStorage.getItem('uname')}
+  $('usr').textContent='👤 '+n;
+}
+
+// Mega
+async function child(parent,name){
+  let c=parent.children.find(x=>x.directory&&x.name===name);
+  return c||await parent.mkdir(name);
+}
+async function loadLocks(){
+  const f=metaDir.children.find(x=>x.name==='locks.json');
+  if(!f){locks={};return}
+  try{locks=JSON.parse(new TextDecoder().decode(await f.downloadBuffer()))}catch(e){locks={}}
+}
+async function saveLocks(){
+  metaDir.children.filter(x=>x.name==='locks.json').forEach(x=>x.delete(true));
+  const data=new TextEncoder().encode(JSON.stringify(locks));
+  await metaDir.upload({name:'locks.json',size:data.length},data).complete;
+}
+async function init(){
+  await ensureName();
+  try{
+    storage=await new mega.Storage({email:CONFIG.EMAIL,password:CONFIG.PASS}).ready;
+    root=await child(storage.root,CONFIG.ROOT);
+    metaDir=await child(root,CONFIG.META);
+    await loadLocks();
+    $('load').style.display='none';
+    render();
+  }catch(e){$('lmsg').textContent='Xəta: '+(e.message||e)}
+}
+
+// Siyahı
+function folders(){return root.children.filter(x=>x.directory&&x.name!==CONFIG.META)}
+function render(){
+  const s=$('side');s.innerHTML='';
+  const add=(label,node)=>{const d=document.createElement('div');d.className='it'+(cur===node?' on':'');d.textContent=label;d.onclick=()=>openFolder(node);s.appendChild(d)};
+  add('🖼 Bütün fayllar',null);
+  folders().forEach(f=>add((locks[f.name]?'🔒 ':'📁 ')+f.name,f));
+  renderFiles();
+}
+async function openFolder(f){
+  if(f&&locks[f.name]&&!unlocked.has(f.name)){
+    $('pIn').value='';
+    const ok=await ask('mPass');
+    if(!ok||await sha($('pIn').value)!==locks[f.name]){if(ok)toast('Şifrə səhvdir');return}
+    unlocked.add(f.name);
+  }
+  cur=f;render();
+}
+function visibleFiles(){
+  let list=[];
+  if(cur)list=cur.children.filter(x=>!x.directory);
+  else{list=root.children.filter(x=>!x.directory);
+    folders().filter(f=>!locks[f.name]).forEach(f=>list.push(...f.children.filter(x=>!x.directory)))}
+  const q=$('search').value.toLowerCase();
+  if(q)list=list.filter(x=>x.name.toLowerCase().includes(q));
+  return list.sort((a,b)=>(b.timestamp||0)-(a.timestamp||0));
+}
+function renderFiles(){
+  const c=$('content');c.innerHTML='';
+  shown=visibleFiles();
+  if(!shown.length){c.innerHTML='<p style="color:var(--tx2);margin-top:40px;text-align:center">Burada hələ fayl yoxdur. «Yüklə» düyməsinə bas.</p>';return}
+  let last='',grid;
+  const io=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting){io.unobserve(e.target);thumb(e.target)}}),{rootMargin:'200px'});
+  shown.forEach((f,i)=>{
+    const g=f.timestamp?fmtDate(f.timestamp):'Tarixsiz';
+    if(g!==last){last=g;const h=document.createElement('div');h.className='grp';h.textContent=g;c.appendChild(h);grid=document.createElement('div');grid.className='grid';c.appendChild(grid)}
+    const t=document.createElement('div');t.className='th';t._f=f;t.onclick=()=>view(i);
+    const ext=(f.name.split('.').pop()||'').toUpperCase();
+    t.innerHTML=(IMG.test(f.name)||VID.test(f.name)?'':`<div class="ex">${ext}</div>`)+`<div class="nm">${f.name}</div>`;
+    grid.appendChild(t);
+    if(IMG.test(f.name)||VID.test(f.name))io.observe(t);
+  });
+}
+async function blobOf(f){
+  if(cache[f.nodeId])return cache[f.nodeId];
+  const buf=await f.downloadBuffer();
+  const b=new Blob([buf],{type:IMG.test(f.name)?'image/'+f.name.split('.').pop().toLowerCase().replace('jpg','jpeg'):VID.test(f.name)?'video/mp4':''});
+  return cache[f.nodeId]=b;
+}
+async function thumb(t){
+  try{
+    const b=await blobOf(t._f),u=URL.createObjectURL(b);
+    const el=document.createElement(IMG.test(t._f.name)?'img':'video');el.src=u;if(el.tagName==='VIDEO')el.muted=true;
+    t.insertBefore(el,t.firstChild);
+  }catch(e){}
+}
+
+// Baxış + məlumat
+async function view(i){
+  const f=shown[i];curFile=f;
+  $('viewer').classList.add('show');$('vbody').innerHTML='Yüklənir...';$('vbody').style.color='#fff';
+  const b=await blobOf(f),u=URL.createObjectURL(b);
+  if(IMG.test(f.name))$('vbody').innerHTML=`<img src="${u}">`;
+  else if(VID.test(f.name))$('vbody').innerHTML=`<video src="${u}" controls autoplay></video>`;
+  else $('vbody').innerHTML=`<div style="color:#fff;text-align:center"><div style="font-size:60px">📄</div>${f.name}<br><small>Önizləmə yoxdur, «Yüklə» düyməsindən istifadə et</small></div>`;
+  info(f,b);
+}
+async function info(f,b){
+  const rows=[['Ad',f.name],['Ölçü',fmtSize(f.size||b.size)],['Yüklənmə tarixi',f.timestamp?new Date(f.timestamp*1000).toLocaleString('az-AZ'):'—']];
+  if(IMG.test(f.name)){
+    try{
+      const x=await exifr.parse(b,{gps:true,tiff:true,exif:true});
+      if(x){
+        if(x.Make||x.Model)rows.push(['Kamera',[x.Make,x.Model].filter(Boolean).join(' ')]);
+        if(x.DateTimeOriginal)rows.push(['Çəkiliş tarixi',new Date(x.DateTimeOriginal).toLocaleString('az-AZ')]);
+        if(x.ExifImageWidth)rows.push(['Ölçülər',x.ExifImageWidth+' × '+x.ExifImageHeight]);
+        if(x.FNumber)rows.push(['Diafraqma','f/'+x.FNumber]);
+        if(x.ExposureTime)rows.push(['Çəkiliş sürəti','1/'+Math.round(1/x.ExposureTime)+' san']);
+        if(x.ISO)rows.push(['ISO',x.ISO]);
+        if(x.FocalLength)rows.push(['Fokus məsafəsi',x.FocalLength+' mm']);
+        if(x.latitude)rows.push(['Məkan',`<a style="color:var(--ac)" target="_blank" href="https://maps.google.com/?q=${x.latitude},${x.longitude}">${x.latitude.toFixed(5)}, ${x.longitude.toFixed(5)}</a>`]);
+      }
+    }catch(e){}
+  }
+  $('info').innerHTML='<h3 style="margin-bottom:16px">Məlumat</h3>'+rows.map(r=>`<div><small>${r[0]}</small>${r[1]}</div>`).join('');
+}
+$('bI').onclick=()=>$('info').classList.toggle('show');
+$('bC').onclick=()=>{$('viewer').classList.remove('show');$('vbody').innerHTML=''};
+$('bD').onclick=async()=>{const b=await blobOf(curFile),a=document.createElement('a');a.href=URL.createObjectURL(b);a.download=curFile.name;a.click()};
+$('bX').onclick=async()=>{
+  if(!confirm('Bu fayl silinsin?'))return;
+  await curFile.delete(true);delete cache[curFile.nodeId];$('bC').click();toast('Silindi');render();
+};
+
+// Yükləmə
+$('bUp').onclick=()=>$('file').click();
+$('file').onchange=async e=>{
+  const target=cur||root;let n=0;
+  for(const f of e.target.files){
+    toast(`Yüklənir ${++n}/${e.target.files.length}: ${f.name}`);
+    const buf=new Uint8Array(await f.arrayBuffer());
+    try{await target.upload({name:f.name,size:buf.length},buf).complete}catch(err){toast('Xəta: '+f.name);}
+  }
+  e.target.value='';toast('Yükləmə tamamlandı');render();
+};
+
+// Qovluq
+$('bFolder').onclick=async()=>{$('fName').value='';$('fPass').value='';
+  if(!await ask('mFolder'))return;
+  const name=$('fName').value.trim();if(!name||name===CONFIG.META)return toast('Ad yararsızdır');
+  if(folders().some(f=>f.name===name))return toast('Bu qovluq artıq var');
+  await root.mkdir(name);
+  if($('fPass').value){locks[name]=await sha($('fPass').value);unlocked.add(name);await saveLocks()}
+  render();toast('Qovluq yaradıldı');
+};
+$('okF').onclick=()=>close('mFolder',true);$('noF').onclick=()=>close('mFolder',false);
+$('okP').onclick=()=>close('mPass',true);$('noP').onclick=()=>close('mPass',false);
+$('search').oninput=()=>root&&renderFiles();
+init();
+</script>
+</body>
+</html>
